@@ -1,0 +1,35 @@
+name: Helpdesk checkpoint
+on:
+  workflow_dispatch:
+    inputs:
+      level:
+        description: 'Номер лабораторної для перевірки'
+        required: true
+        type: choice
+        default: '5'
+        options: ['1', '2', '3', '4', '5']
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+
+jobs:
+  checkpoint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Історія основної гілки
+        run: git log --oneline --graph -15 origin/main
+      - name: Перевірити вимоги обраної лабораторної
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEVEL: ${{ inputs.level }}
+        run: python tools/check.py --lr "$LEVEL" --slow --summary "$GITHUB_STEP_SUMMARY"
