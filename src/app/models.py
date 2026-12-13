@@ -23,7 +23,6 @@ class Item(ItemCreate):
     created_at: datetime
 
 
-
 class ItemUpdate(BaseModel):
     """Defaults are omitted when applying the patch. Explicit null is invalid."""
 
