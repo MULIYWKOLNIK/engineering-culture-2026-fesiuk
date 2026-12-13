@@ -1,5 +1,7 @@
 # Helpdesk кафедри
 
+[![CI](https://github.com/MULIYWKOLNIK/engineering-culture-2026-fesiuk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MULIYWKOLNIK/engineering-culture-2026-fesiuk/actions/workflows/ci.yml)
+
 Студент створює заявку про проблему з навчальним сервісом і отримує її номер.
 Черговий бачить список звернень, а за номером відкриває конкретний опис.
 Статуси `new`, `in_progress` і `done` означають нову заявку, роботу над нею та завершення.
@@ -50,3 +52,11 @@ Make створює локальне середовище при першому 
 | APP_PORT | 8000 | Порт для HTTP |
 | APP_LOG_LEVEL | info | Рівень повідомлень Uvicorn |
 | APP_RELOAD | 0 | Перезапуск після змін коду. Команда `make run` вмикає його примусово |
+
+## Робота з чергою
+
+`GET /items?status=new&sort=-created_at` показує спочатку найновіші відкриті заявки зі статусом new.
+Щоб залишити старіші зверху, пропустіть sort. Невідомі значення дають 422.
+Для `PATCH /items/{item_id}` надішліть, наприклад, `{"status":"done"}`.
+Решта полів збережеться. `DELETE /items/{item_id}` видаляє заявку без відновлення
+і повертає 204. Якщо номера вже немає, обидві операції повернуть 404.
