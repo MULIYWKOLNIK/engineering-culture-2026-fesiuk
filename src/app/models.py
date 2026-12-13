@@ -3,7 +3,7 @@
 from datetime import datetime
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ItemStatus(str, Enum):
@@ -21,3 +21,13 @@ class ItemCreate(BaseModel):
 class Item(ItemCreate):
     id: int
     created_at: datetime
+
+
+
+class ItemUpdate(BaseModel):
+    """Defaults are omitted when applying the patch. Explicit null is invalid."""
+
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(default="", min_length=1, max_length=200)
+    description: str = ""
+    status: ItemStatus = ItemStatus.new
