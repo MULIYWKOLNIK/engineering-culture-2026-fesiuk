@@ -27,7 +27,7 @@ docker run --rm -p 8000:8000 ghcr.io/muliywkolnik/engineering-culture-2026-fesiu
 ```bash
 git clone https://github.com/MULIYWKOLNIK/engineering-culture-2026-fesiuk.git
 cd engineering-culture-2026-fesiuk
-make run
+APP_ENV=local make run
 ```
 
 У другому терміналі перевірте стан сервісу і створіть заявку.
@@ -53,12 +53,12 @@ Make створює локальне середовище при першому 
 
 ## Змінні оточення
 
-За потреби скопіюйте `.env.example` у `.env`. Порожні значення залишають стандартні налаштування.
+За потреби скопіюйте `.env.example` у `.env`. Починаючи з v0.1.1, укажіть `APP_ENV=local` у `.env` або передайте значення під час запуску.
 
 | Змінна | Типове значення | Призначення |
 | --- | --- | --- |
 | APP_NAME | Starter Service | Назва у Swagger UI |
-| APP_ENV | local | Назва середовища в повідомленні запуску |
+| APP_ENV | обов’язкова з v0.1.1 | Назва середовища в повідомленні запуску |
 | APP_HOST | 127.0.0.1 | Адреса сервера |
 | APP_PORT | 8000 | Порт для HTTP |
 | APP_LOG_LEVEL | info | Рівень повідомлень Uvicorn |

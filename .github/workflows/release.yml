@@ -70,3 +70,29 @@ jobs:
           gh release view "$TAG" --json tagName,body,url
           git cat-file -t "$TAG"
           docker pull "$IMAGE:$TAG"
+
+      - name: Виміряти відкат і перевірити запуск із заданим оточенням
+        if: env.TAG == 'v0.1.1'
+        run: |
+          set -eo pipefail
+          docker pull "$IMAGE:v0.1.0"
+          docker image rm "$IMAGE:v0.1.1"
+          start=$(date +%s%3N)
+          date -u +%FT%T.%3NZ
+          rc=0
+          timeout 45 docker run --rm -p 8000:8000 "$IMAGE:v0.1.1" 2>&1 | tee failure.log || rc=$?
+          test "$rc" -ne 0 && test "$rc" -ne 124 || exit 1
+          grep 'RuntimeError: .*APP_ENV' failure.log
+          echo "DETECTION_MS=$(($(date +%s%3N)-start))"
+          trap 'docker rm -f helpdesk >/dev/null 2>&1 || true' EXIT
+          docker run --rm -d --name helpdesk -p 8000:8000 "$IMAGE:v0.1.0"
+          check() {
+            curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8000/health |
+              jq -ce --arg v "$1" 'select(.status=="ok" and .version==$v)'
+          }
+          check 0.1.0
+          echo "ROLLBACK_MS=$(($(date +%s%3N)-start))"
+          date -u +%FT%T.%3NZ
+          docker stop helpdesk
+          docker run --rm -d --name helpdesk -p 8000:8000 -e APP_ENV=production "$IMAGE:v0.1.1"
+          check 0.1.1
