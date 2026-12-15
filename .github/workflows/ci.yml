@@ -1,4 +1,4 @@
-# Пайплайн проєкту: лінтер, тести і збірка звіту покриття.
+# Пайплайн проєкту: лінтер, тести звіт покриття та образ.
 # Ганяється на кожен pull request і на кожен push у main.
 #
 # Команди йдуть через Makefile, а не прямими викликами: та сама `make test`
@@ -6,7 +6,7 @@
 # командою, а не здогадками.
 #
 # Обов'язковими в required status checks стоять lint і test. Job build злиття не
-# блокує: він збирає звіт покриття, а на ЛР6 туди ж приїде складання образу.
+# блокує: він формує звіт покриття і збирає контейнер.
 
 name: CI
 
@@ -73,3 +73,16 @@ jobs:
         with:
           name: coverage-html
           path: htmlcov/
+
+      - name: Зібрати образ
+        run: make build
+
+      - name: Перевірити користувача, склад образу і запуск API
+        run: |
+          docker run --rm starter-service:dev id
+          docker run --rm starter-service:dev ls -a /app
+          docker run --rm starter-service:dev sh -ec 'test "$(id -u)" = 1000 && test ! -e /app/.env'
+          docker run -d --name helpdesk -e APP_ENV=test -p 127.0.0.1:8000:8000 starter-service:dev
+          trap 'docker logs helpdesk; docker rm -f helpdesk' EXIT
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 1 http://127.0.0.1:8000/health |
+            jq -e '.status == "ok" and .version != null'

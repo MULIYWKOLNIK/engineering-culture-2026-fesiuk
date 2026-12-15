@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths: [CHANGELOG.md]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Для перших двох релізів тегуємо злитий PR. Push через GITHUB_TOKEN
+      # не породжує другий запуск, тому образ публікуємо в цьому ж job.
+      - name: Звірити версію та підготувати release notes
+        id: version
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            tag="v$(awk -F '[][]' '/^## \[[0-9]/ {print $2; exit}' CHANGELOG.md)"
+            [[ "$tag" == v0.1.0 || "$tag" == v0.1.1 ]] || exit 0
+            if git rev-parse --verify -q "refs/tags/$tag" >/dev/null; then
+              [[ "$(git rev-list -1 "$tag")" == "$GITHUB_SHA" ]] || exit 0
+            fi
+          fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          awk -v v="${tag#v}" '/^## / {show=($2=="[" v "]"); next} /^\[/ {show=0} show' CHANGELOG.md > notes.md
+          grep -q '^- ' notes.md || { echo "Немає опису $tag" >&2; exit 1; }
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - name: Зібрати й перевірити образ
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          make build IMAGE="$IMAGE" TAG="$TAG"
+          docker run -d --name check -p 127.0.0.1:8000:8000 -e APP_ENV=production "$IMAGE:$TAG"
+          trap 'docker logs check; docker rm -f check' EXIT
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8000/health |
+            jq -e --arg v "${TAG#v}" '.status == "ok" and .version == $v'
+
+      - name: Створити анотований тег на main
+        if: steps.version.outputs.publish == 'true' && github.ref == 'refs/heads/main'
+        run: |
+          if ! git rev-parse --verify -q "refs/tags/$TAG"; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a "$TAG" -m "Helpdesk $TAG" -m "$(cat notes.md)" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
+
+      - name: Опублікувати образ у GHCR і створити GitHub Release
+        if: steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$TAG"
+          docker logout ghcr.io
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
+          gh release view "$TAG" --json tagName,body,url
+          git cat-file -t "$TAG"
+          docker pull "$IMAGE:$TAG"
