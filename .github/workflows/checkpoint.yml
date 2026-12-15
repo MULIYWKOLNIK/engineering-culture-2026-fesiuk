@@ -1,13 +1,16 @@
 name: Helpdesk checkpoint
 on:
+  push:
+    branches: [main]
+    paths: ['docs/rollback.md']
   workflow_dispatch:
     inputs:
       level:
         description: 'Номер лабораторної для перевірки'
         required: true
         type: choice
-        default: '5'
-        options: ['1', '2', '3', '4', '5']
+        default: '6'
+        options: ['1', '2', '3', '4', '5', '6']
 
 permissions:
   contents: read
@@ -31,5 +34,6 @@ jobs:
       - name: Перевірити вимоги обраної лабораторної
         env:
           GH_TOKEN: ${{ github.token }}
-          LEVEL: ${{ inputs.level }}
-        run: python tools/check.py --lr "$LEVEL" --slow --summary "$GITHUB_STEP_SUMMARY"
+          APP_ENV: local
+          LEVEL: ${{ inputs.level || '6' }}
+        run: python tools/check.py --lr "$LEVEL" --slow --image --summary "$GITHUB_STEP_SUMMARY"
