@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page.title | default: site.title | escape }}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbfcfa;color:#182b35;font:17px/1.65 system-ui,sans-serif}
+header{background:#102e39;color:white}nav,main,footer{width:min(100% - 36px,840px);margin:auto}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px 23px;padding:20px 0;font-size:15px}
+nav a{color:white;text-decoration:none}nav a:first-child{margin-right:auto;font-size:20px;font-weight:750;color:#90ecd8}
+main{padding:34px 0;overflow-wrap:anywhere}h1,h2,h3{line-height:1.25;letter-spacing:-.025em}
+h1{font-size:clamp(32px,5vw,46px);margin:0 0 24px}h2{margin:40px 0 16px;border-top:1px solid #c7d7d9;padding-top:22px}
+a{color:#00695f;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}li{margin:9px 0}
+code{font-size:.9em;background:#e4f1ed;padding:.1em .25em;border-radius:4px}
+pre{padding:18px;overflow:auto;background:#102e39;color:#e4faf0;border-radius:9px;line-height:1.55}
+pre code{background:none;padding:0}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:8px;border:1px solid #c7d7d9}
+footer{padding:20px 0 45px;border-top:1px solid #c7d7d9;font-size:14px}
+</style>
+<header><nav><a href="{{ '/' | relative_url }}">Helpdesk кафедри</a><a href="{{ '/runbook.html' | relative_url }}">Runbook</a><a href="{{ '/security.html' | relative_url }}">Безпека</a><a href="{{ '/onboarding.html' | relative_url }}">Onboarding</a></nav></header>
+<main>{{ content }}</main>
+<footer><a href="https://github.com/MULIYWKOLNIK/engineering-culture-2026-fesiuk/tree/main/docs">Документація на GitHub</a></footer>
+</html>

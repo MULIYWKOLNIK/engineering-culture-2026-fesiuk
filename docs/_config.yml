@@ -1,0 +1,11 @@
+title: Helpdesk кафедри
+lang: uk
+baseurl: /engineering-culture-2026-fesiuk
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
