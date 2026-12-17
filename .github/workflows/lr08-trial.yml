@@ -1,0 +1,33 @@
+name: Onboarding trial
+on:
+  push:
+    branches: [ci/lr08-onboarding]
+permissions: {}
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Перевірити кроки README і виправлену команду
+        run: |
+          start=$(date +%s)
+          git clone https://github.com/LyahovchukSergiy/sensor-log.git .
+          test "$(git rev-parse HEAD)" = 0b13a4d29bd8ef61cc00eee1a3775a07690b4406
+          node -v
+          npm -v
+          npm ci || echo "npm ci exit=$?"
+          docker build -t sensor-log . || echo "build exit=$?"
+          cp config.sample.json config.json
+          timeout 15 docker run --rm -p 8080:8080 sensor-log || echo "run exit=$?"
+          curl --max-time 3 http://localhost:8080/healthz || echo "health exit=$?"
+          echo "README_SECONDS=$(($(date +%s)-start))"
+          docker build -t sensor-log .
+          timeout 10 docker run --rm -p 8080:8080 sensor-log || echo "no-token exit=$?"
+          export SENSOR_LOG_TOKEN=$(openssl rand -hex 16)
+          docker run -d --rm --name greenhouse -e SENSOR_LOG_TOKEN -p 127.0.0.1:8080:4000 sensor-log
+          trap 'docker stop greenhouse' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://localhost:8080/healthz
+          echo
+          curl -fsS -H "X-Sensor-Token: $SENSOR_LOG_TOKEN" -H "Content-Type: application/json" -d '{"celsius":21.5}' http://localhost:8080/readings
+          echo
+          echo "TOTAL_SECONDS=$(($(date +%s)-start))"
