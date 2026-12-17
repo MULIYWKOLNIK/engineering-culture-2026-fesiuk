@@ -2,7 +2,7 @@
 
 ## Статус
 
-Accepted, 17.12.2026. [Реалізація](https://github.com/MULIYWKOLNIK/engineering-culture-2026-fesiuk/pull/26).
+Accepted, 17.12.2026. [PR #30](https://github.com/MULIYWKOLNIK/engineering-culture-2026-fesiuk/pull/30). [Реалізація](https://github.com/MULIYWKOLNIK/engineering-culture-2026-fesiuk/pull/26).
 
 ## Контекст
 
