@@ -26,7 +26,7 @@ jobs:
           export SENSOR_LOG_TOKEN=$(openssl rand -hex 16)
           docker run -d --rm --name greenhouse -e SENSOR_LOG_TOKEN -p 127.0.0.1:8080:4000 sensor-log
           trap 'docker stop greenhouse' EXIT
-          curl -fsS --retry 5 --retry-connrefused http://localhost:8080/healthz
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 1 http://localhost:8080/healthz
           echo
           curl -fsS -H "X-Sensor-Token: $SENSOR_LOG_TOKEN" -H "Content-Type: application/json" -d '{"celsius":21.5}' http://localhost:8080/readings
           echo
