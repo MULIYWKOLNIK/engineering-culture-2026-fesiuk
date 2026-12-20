@@ -2,15 +2,15 @@ name: Helpdesk checkpoint
 on:
   push:
     branches: [main]
-    paths: ['docs/rollback.md', 'docs/security.md', 'docs/onboarding.md']
+    paths: ['docs/rollback.md', 'docs/security.md', 'docs/onboarding.md', 'docs/slo.md']
   workflow_dispatch:
     inputs:
       level:
         description: 'Номер лабораторної для перевірки'
         required: true
         type: choice
-        default: '8'
-        options: ['1', '2', '3', '4', '5', '6', '7', '8']
+        default: '9'
+        options: ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 
 permissions:
   contents: read
@@ -35,5 +35,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           APP_ENV: local
-          LEVEL: ${{ inputs.level || '8' }}
+          LEVEL: ${{ inputs.level || '9' }}
         run: python tools/check.py --lr "$LEVEL" --slow --image --summary "$GITHUB_STEP_SUMMARY"
