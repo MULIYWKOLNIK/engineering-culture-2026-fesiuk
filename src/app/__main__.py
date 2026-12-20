@@ -17,6 +17,7 @@ from app.config import settings
 def main() -> None:
     uvicorn.run(
         "app.main:app",
+        access_log=False,
         host=settings.host,
         port=settings.port,
         log_level=settings.log_level,

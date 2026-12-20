@@ -1,17 +1,33 @@
 """HTTP-шар сервісу: заявки Helpdesk."""
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
+from app.observability import log_event, metrics, observe
 from app.storage import storage
 from app.summary import router as summary_router
 
 app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.lifespan)
 
-print(f"Стартує {settings.app_name}, оточення {settings.app_env}")
+app.middleware("http")(observe)
 app.include_router(summary_router)
+
+
+@app.exception_handler(Exception)
+async def internal_error(request: Request, exc: Exception):
+    return JSONResponse(
+        {"detail": "Internal Server Error"},
+        status_code=500,
+        headers={"X-Request-ID": request.state.request_id},
+    )
+
+
+@app.get("/metrics")
+async def get_metrics():
+    return metrics.snapshot()
 
 
 @app.get("/health")
@@ -31,9 +47,9 @@ def list_items(status: ItemStatus | None = None, sort: str = "created_at") -> li
 
 
 @app.post("/items", response_model=Item, status_code=201)
-def create_item(payload: ItemCreate) -> Item:
+def create_item(request: Request, payload: ItemCreate) -> Item:
     item = storage.add(payload)
-    print(f"Створено запис {item.id}")
+    log_event("item.created", request_id=request.state.request_id, item_id=item.id)
     return item
 
 
