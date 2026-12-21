@@ -7,6 +7,7 @@ from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
 from app.observability import log_event, metrics, observe
+from app.reports import router as reports_router
 from app.storage import storage
 from app.summary import router as summary_router
 
@@ -14,6 +15,7 @@ app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.li
 
 app.middleware("http")(observe)
 app.include_router(summary_router)
+app.include_router(reports_router)
 
 
 @app.exception_handler(Exception)
